@@ -168,8 +168,9 @@ function apply(ctx: Context, config: ConfigType): void {
   ctx.inject(['sessionProjections'], (projectionCtx) => {
     ;(projectionCtx as unknown as { sessionProjections: { register(d: unknown): unknown } }).sessionProjections.register({
       key: 'memActivity',
-      schema: z.object({
-        items: z.array(z.object({ seq: z.number(), kind: z.string(), text: z.string(), ok: z.boolean() })),
+      /** Projection schemas must be zod (schemastery objects have no .parse). */
+      schema: zod.object({
+        items: zod.array(zod.object({ seq: zod.number(), kind: zod.string(), text: zod.string(), ok: zod.boolean() })),
       }),
       init: () => ({ items: [], pending: {} }),
       apply: (state: { items: Array<{ seq: number; kind: string; text: string; ok: boolean }>; pending: Record<string, { kind: string; text: string }> }, event: { type: string; seq?: number; data?: unknown }) => {
@@ -186,11 +187,19 @@ function apply(ctx: Context, config: ConfigType): void {
           return { ...state, pending: { ...state.pending, [d.callId]: { kind: d.name, text: text.slice(0, 200) } } }
         }
         if (event.type === 'tool/result') {
-          const d = event.data as { callId: string; error?: unknown }
-          const pending = state.pending[d.callId]
+          const d = event.data as { message?: { content?: Array<{ toolCallId?: string }> }; error?: unknown }
+          const callId = d.message?.content?.[0]?.toolCallId
+          let pendingKey = ''
+          if (typeof callId === 'string' && state.pending[callId] !== undefined) {
+            pendingKey = callId
+          } else {
+            pendingKey = Object.keys(state.pending)[0] ?? ''
+          }
+          if (pendingKey === '') return state
+          const pending = state.pending[pendingKey]
           if (!pending) return state
           const remaining = { ...state.pending }
-          delete remaining[d.callId]
+          delete remaining[pendingKey]
           const item = { seq: event.seq ?? 0, kind: pending.kind, text: pending.text, ok: d.error === undefined || d.error === null }
           const items = [...state.items, item]
           if (items.length > 50) items.shift()

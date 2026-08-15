@@ -1,7 +1,7 @@
 {
   "name": "@bryan-cmf/dsh-vector-memory",
   "description": "DSH-Plugin: durable agent memory core — mem_save / mem_search / mem_health tools backed by the DSH storageDomain (durable, survives restarts), plus a 記憶 view tab.",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.1-alpha.0",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
