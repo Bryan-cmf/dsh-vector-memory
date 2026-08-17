@@ -1,3 +1,5 @@
+> ⚠️ **此套件已併入 [`@bryan-cmf/dsh-insights`](https://github.com/Bryan-cmf/dsh-insights)(2026-08-17)。此 repo 僅保留作合併前歷史,後續迭代請到 dsh-insights。**
+
 # 🧠 Vector Memory — DSH-Plugin
 
 > **可持久化的 Agent 記憶核心**——`mem_save` / `mem_search` / `mem_health`,跨 session、跨重啟,零外部依賴。
