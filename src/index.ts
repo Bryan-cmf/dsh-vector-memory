@@ -1,7 +1,7 @@
 /**
  * @bryan-cmf/dsh-vector-memory — Host half.
  *
- * Durable agent memory core. Memories live in a `vector-memory` storageDomain
+ * Durable agent memory core. Memories live in a `vector_memory` storageDomain
  * (durable JSON backend — survives process restarts), exposed through the
  * classic `mem_save` / `mem_search` / `mem_health` tool contract and a
  * `vectorMemory` service other plugins can inject.
@@ -120,11 +120,11 @@ function apply(ctx: Context, config: ConfigType): void {
     if (table) return table
     try {
       const domain = await obs.storageDomain.open({
-        name: 'vector-memory',
+        name: 'vector_memory',
         version: 1,
         tables: { memories: domainTable(memorySchema) },
       })
-      ctx.effect(() => () => { void domain.close() }, 'vector-memory.domain')
+      ctx.effect(() => () => { void domain.close() }, 'vector_memory.domain')
       table = domain.table('memories')
       openError = ''
     } catch (error) {
@@ -279,7 +279,7 @@ function apply(ctx: Context, config: ConfigType): void {
         return [
           `records: ${t.size}`,
           `expired (lazy): ${expired}`,
-          `domain: vector-memory (storageDomain, version 1)`,
+          `domain: vector_memory (storageDomain, version 1)`,
           `ttl default: ${config.ttlDays === 0 ? 'forever' : `${config.ttlDays}d`}`,
           openError !== '' ? `open error: ${openError}` : 'status: ok',
         ].join('\n')
